@@ -2,11 +2,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <limits.h>
-#include <errno.h>
 
 #define F_BEN "beneficiaires.txt"
-
 
 
 typedef struct Beneficiaire{
@@ -152,7 +149,7 @@ GtkWidget *e_id, *e_nom, *chk_livraison, *e_loc, *label, *grille;
 int ligne;
 
 void cellule(char *texte, int col, int lig){
-    gtk_grid_attach(GTK_GRID(grille), gtk_label_new(texte), col, lig, 1, 1);//Crée un widget de type Label qui affiche le texte reçu
+    gtk_grid_attach(GTK_GRID(grille), gtk_label_new(texte), col, lig, 1, 1);
 }
 
 void remplir(Beneficiaire *n){
@@ -188,14 +185,18 @@ void on_livraison(GtkWidget *w, gpointer d){
 }
 
 
+
 int lire_entier(const char *texte, int *valeur){
-    char *fin;
-    errno = 0;
-    long v = strtol(texte, &fin, 10);
-    if(texte[0] == '\0' || *fin != '\0' || errno != 0 || v < INT_MIN || v > INT_MAX){
+    int len = strlen(texte);
+    if(len == 0 || len > 9){
         return 0;
     }
-    *valeur = (int)v;
+    for(int i = 0; i < len; i++){
+        if(!isdigit((unsigned char)texte[i])){
+            return 0;
+        }
+    }
+    *valeur = atoi(texte);
     return 1;
 }
 
@@ -206,19 +207,19 @@ void on_ajouter(GtkWidget *w, gpointer d){
     int livraison = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(chk_livraison)) ? 1 : 0;
 
     if(!lire_entier(gtk_entry_get_text(GTK_ENTRY(e_id)), &id)){
-        gtk_label_set_text(GTK_LABEL(label), "Erreur : l'ID doit etre un nombre entier");
+        gtk_label_set_text(GTK_LABEL(label), "Erreur : l'ID doit être un nombre entier");
     }
     else if(id <= 0 || strlen(nom) == 0 || strlen(nom) >= 50 || strlen(loc) >= 100){
-        gtk_label_set_text(GTK_LABEL(label), "Erreur : donnees invalides");
+        gtk_label_set_text(GTK_LABEL(label), "Erreur : données invalides");
     }
     else if(strchr(nom, '|') || strchr(loc, '|')){
-        gtk_label_set_text(GTK_LABEL(label), "Erreur : le caractere | est interdit");
+        gtk_label_set_text(GTK_LABEL(label), "Erreur : le caractère | est interdit");
     }
     else if(livraison == 1 && strlen(loc) == 0){
         gtk_label_set_text(GTK_LABEL(label), "Erreur : localisation obligatoire pour la livraison");
     }
     else if(ben_ajouter(id, nom, livraison, loc) == 0){
-        gtk_label_set_text(GTK_LABEL(label), "Erreur : ID deja utilise");
+        gtk_label_set_text(GTK_LABEL(label), "Erreur : ID déjà utilise");
     }
     else{
         sauvegarder();
