@@ -1,4 +1,3 @@
-
 #include <gtk/gtk.h>
 #include <stdio.h>
 #include <string.h>
@@ -34,22 +33,25 @@ int res_ajouter(int id, char nom[], int stock){
         return 0;
     }
     Ressource *r = malloc(sizeof(Ressource));
+    if(r == NULL){
+        return 0;
+    }
     r->id = id;
     strcpy(r->nom, nom);
     r->stock = stock;
     r->next = NULL;
 
-    if(tete == NULL || id < tete->id){        
-        r->next = tete;                      
+    if(tete == NULL || id < tete->id){
+        r->next = tete;
         tete = r;
     }
     else{
         Ressource *p = tete;
-        while(p->next != NULL && p->next->id < id){   
+        while(p->next != NULL && p->next->id < id){
             p = p->next;
         }
-        r->next = p->next;                   
-        p->next = r;                     
+        r->next = p->next;
+        p->next = r;
     }
     return 1;
 }
@@ -70,8 +72,8 @@ void sauvegarder(void)
 int res_supprimer(int id)
 {
     Ressource *prec = NULL, *cur = tete;
-    while (cur && cur->id != id){ 
-        prec = cur; 
+    while (cur && cur->id != id){
+        prec = cur;
         cur = cur->next;
     }
     if(cur==NULL){
@@ -104,16 +106,25 @@ void charger(void)
 }
 
 
-
+void liberer(void)
+{
+    Ressource *cur = tete;
+    while(cur){
+        Ressource *suivant = cur->next;
+        free(cur);
+        cur = suivant;
+    }
+    tete = NULL;
+}
 
 
 GtkWidget *e_id, *e_nom, *e_stock, *label, *grille;
 
 void afficher(void)
 {
-    gtk_container_foreach(GTK_CONTAINER(grille), (GtkCallback)gtk_widget_destroy, NULL); 
+    gtk_container_foreach(GTK_CONTAINER(grille), (GtkCallback)gtk_widget_destroy, NULL);
     char *titres[] = {"ID", "Nom", "Stock"};
-    for(int i = 0; i < 3; i++){  
+    for(int i = 0; i < 3; i++){
         gtk_grid_attach(GTK_GRID(grille), gtk_label_new(titres[i]), i, 0, 1, 1);
     }
     int ligne = 1;
@@ -121,12 +132,12 @@ void afficher(void)
         char a[20], c[20];
         sprintf(a, "%d", r->id);
         sprintf(c, "%d", r->stock);
-        gtk_grid_attach(GTK_GRID(grille), gtk_label_new(a),      0, ligne, 1, 1); 
+        gtk_grid_attach(GTK_GRID(grille), gtk_label_new(a),      0, ligne, 1, 1);
         gtk_grid_attach(GTK_GRID(grille), gtk_label_new(r->nom), 1, ligne, 1, 1);
         gtk_grid_attach(GTK_GRID(grille), gtk_label_new(c),      2, ligne, 1, 1);
-        ligne++; 
+        ligne++;
     }
-    gtk_widget_show_all(grille); 
+    gtk_widget_show_all(grille);
 }
 
 
@@ -136,7 +147,7 @@ int lire_entier(const char *texte, int *valeur){
         return 0;
     }
     for(int i = 0; i < len; i++){
-        if(!isdigit(texte[i])){
+        if(!isdigit((unsigned char)texte[i])){
             return 0;
         }
     }
@@ -144,30 +155,30 @@ int lire_entier(const char *texte, int *valeur){
     return 1;
 }
 
-void on_ajouter(GtkWidget *w, gpointer d) 
-{  
+void on_ajouter(GtkWidget *w, gpointer d)
+{
     int id, stock;
     char *nom = (char *)gtk_entry_get_text(GTK_ENTRY(e_nom));
     if(!lire_entier(gtk_entry_get_text(GTK_ENTRY(e_id)), &id) ||
        !lire_entier(gtk_entry_get_text(GTK_ENTRY(e_stock)), &stock)){
-        gtk_label_set_text(GTK_LABEL(label), "Erreur : ID et stock doivent etre des nombres entiers");
+        gtk_label_set_text(GTK_LABEL(label), "Erreur : ID et stock doivent être des entiers positifs (max 9 chiffres)");
     }
     else if(id <= 0 || strlen(nom) == 0 || strlen(nom) >= 50 || stock < 0){
-        gtk_label_set_text(GTK_LABEL(label), "Erreur : donnees invalides");
+        gtk_label_set_text(GTK_LABEL(label), "Erreur : données invalides");
     }
     else if(strchr(nom, '|')){
-        gtk_label_set_text(GTK_LABEL(label), "Erreur : le caractere | est interdit");
+        gtk_label_set_text(GTK_LABEL(label), "Erreur : le caractère | est interdit");
     }
     else if(res_ajouter(id, nom, stock) == 0){
-        gtk_label_set_text(GTK_LABEL(label), "Erreur : ID deja utilise");
+        gtk_label_set_text(GTK_LABEL(label), "Erreur : ID déjà utilisé ou memoire insuffisante");
     }
     else{
         sauvegarder();
-        gtk_label_set_text(GTK_LABEL(label), "Ressource ajoutee");
-        gtk_entry_set_text(GTK_ENTRY(e_id), "");     
-        gtk_entry_set_text(GTK_ENTRY(e_nom), "");    
-        gtk_entry_set_text(GTK_ENTRY(e_stock), ""); 
-        afficher(); 
+        gtk_label_set_text(GTK_LABEL(label), "Ressource ajoutée");
+        gtk_entry_set_text(GTK_ENTRY(e_id), "");
+        gtk_entry_set_text(GTK_ENTRY(e_nom), "");
+        gtk_entry_set_text(GTK_ENTRY(e_stock), "");
+        afficher();
     }
 }
 
@@ -175,20 +186,20 @@ void on_supprimer(GtkWidget *w, gpointer d)
 {
     int id;
     if(!lire_entier(gtk_entry_get_text(GTK_ENTRY(e_id)), &id)){
-        gtk_label_set_text(GTK_LABEL(label), "Erreur : l'ID doit etre un nombre entier");
+        gtk_label_set_text(GTK_LABEL(label), "Erreur : l'ID doit être un entier positif (max 9 chiffres)");
     }
     else if(res_supprimer(id) == 0){
         gtk_label_set_text(GTK_LABEL(label), "Erreur : ID introuvable");
     }
     else{
-        gtk_label_set_text(GTK_LABEL(label), "Ressource supprimee");
+        gtk_label_set_text(GTK_LABEL(label), "Ressource supprimée");
         afficher();
     }
 }
 
 int main(int argc, char **argv)
 {
-    gtk_init(&argc, &argv); 
+    gtk_init(&argc, &argv);
     charger();
 
     GtkWidget *win = gtk_window_new(GTK_WINDOW_TOPLEVEL);
@@ -205,7 +216,6 @@ int main(int argc, char **argv)
     grille = gtk_grid_new();
     gtk_grid_set_column_spacing(GTK_GRID(grille), 30);
     label = gtk_label_new("");
-    //Ajouter les widgets dans la boîte
     gtk_container_add(GTK_CONTAINER(box), e_id);
     gtk_container_add(GTK_CONTAINER(box), e_nom);
     gtk_container_add(GTK_CONTAINER(box), e_stock);
@@ -217,5 +227,6 @@ int main(int argc, char **argv)
     afficher();
     gtk_widget_show_all(win);
     gtk_main();
+    liberer();
     return 0;
 }
