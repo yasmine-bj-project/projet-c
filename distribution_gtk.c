@@ -40,7 +40,7 @@ int egal_ci(const char *a, const char *b){
     return *a == *b;
 }
 
-=int ville_rang(const char *nom){
+int ville_rang(const char *nom){
     for(int i = 0; i < nb_villes; i++){
         if(egal_ci(villes[i], nom)) return i;
     }
