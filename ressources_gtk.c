@@ -4,8 +4,7 @@
 #include <string.h>
 #include <ctype.h>
 #include <stdlib.h>
-#include <limits.h>
-#include <errno.h>
+
 
 #define F_RES "ressources.txt"
 
@@ -132,13 +131,16 @@ void afficher(void)
 
 
 int lire_entier(const char *texte, int *valeur){
-    char *fin;
-    errno = 0;
-    long v = strtol(texte, &fin, 10);
-    if(texte[0] == '\0' || *fin != '\0' || errno != 0 || v < INT_MIN || v > INT_MAX){
+    int len = strlen(texte);
+    if(len == 0 || len > 9){
         return 0;
     }
-    *valeur = (int)v;
+    for(int i = 0; i < len; i++){
+        if(!isdigit(texte[i])){
+            return 0;
+        }
+    }
+    *valeur = atoi(texte);
     return 1;
 }
 
