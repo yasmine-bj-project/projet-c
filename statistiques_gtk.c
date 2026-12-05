@@ -4,47 +4,69 @@
 #include <stdlib.h>
 
 #define FICHIER "distributions.txt"
-#define MAX_STATS 500
 
-typedef struct {
+typedef struct Stat {
     char nom[50];
     int total;
+    struct Stat *next;
 } Stat;
 
-Stat res[MAX_STATS], ben[MAX_STATS];
-int n_res, n_ben;
+Stat *res = NULL, *ben = NULL;
 GtkWidget *label;
 
-// ajoute qte au total de "nom" (le cree s'il n'existe pas)
-void ajouter(Stat t[], int *n, const char *nom, int qte) {
-    for (int i = 0; i < *n; i++) {
-        if (strcmp(t[i].nom, nom) == 0) {
-            t[i].total += qte;
+void ajouter(Stat **tete, const char *nom, int qte) {
+    for (Stat *p = *tete; p; p = p->next) {
+        if (strcmp(p->nom, nom) == 0) {
+            p->total += qte;
             return;
         }
     }
-    if (*n < MAX_STATS) {
-        strcpy(t[*n].nom, nom);
-        t[*n].total = qte;
-        (*n)++;
+    Stat *n = malloc(sizeof(Stat));
+    if (n == NULL) return;
+    strcpy(n->nom, nom);
+    n->total = qte;
+    n->next = *tete;
+    *tete = n;
+}
+
+Stat *trier(Stat *tete) {
+    Stat *trie = NULL;
+    while (tete) {
+        Stat *cur = tete;
+        tete = tete->next;
+        if (trie == NULL || cur->total > trie->total) {
+            cur->next = trie;
+            trie = cur;
+        } else {
+            Stat *p = trie;
+            while (p->next && p->next->total >= cur->total)
+                p = p->next;
+            cur->next = p->next;
+            p->next = cur;
+        }
+    }
+    return trie;
+}
+
+void liberer(Stat *tete) {
+    while (tete) {
+        Stat *suivant = tete->next;
+        free(tete);
+        tete = suivant;
     }
 }
 
-// tri decroissant par total
-int comparer(const void *a, const void *b) {
-    return ((Stat *)b)->total - ((Stat *)a)->total;
-}
-
-// ajoute une section "titre + liste" au texte
-void section(GString *s, const char *titre, Stat t[], int n) {
+void section(GString *s, const char *titre, Stat *tete) {
     g_string_append_printf(s, "%s\n", titre);
-    if (n == 0) g_string_append(s, "  (aucune distribution traitee)\n");
-    for (int i = 0; i < n; i++)
-        g_string_append_printf(s, "  %d. %s : %d\n", i + 1, t[i].nom, t[i].total);
+    if (tete == NULL) g_string_append(s, "  (aucune distribution traitee)\n");
+    int i = 1;
+    for (Stat *p = tete; p; p = p->next)
+        g_string_append_printf(s, "  %d. %s : %d\n", i++, p->nom, p->total);
 }
 
 void actualiser(void) {
-    n_res = n_ben = 0;
+    liberer(res);  res = NULL;
+    liberer(ben);  ben = NULL;
 
     FILE *f = fopen(FICHIER, "r");
     if (f != NULL) {
@@ -52,25 +74,29 @@ void actualiser(void) {
         int q;
         while (fgets(ligne, sizeof ligne, f)) {
             if (sscanf(ligne, "%49[^|]|%49[^|]|%d", b, r, &q) == 3) {
-                ajouter(res, &n_res, r, q);
-                ajouter(ben, &n_ben, b, q);
+                ajouter(&res, r, q);
+                ajouter(&ben, b, q);
             }
         }
         fclose(f);
     }
 
-    qsort(res, n_res, sizeof(Stat), comparer);
-    qsort(ben, n_ben, sizeof(Stat), comparer);
+    res = trier(res);
+    ben = trier(ben);
 
     GString *s = g_string_new("");
-    section(s, "Ressources les plus commandees :", res, n_res);
+    section(s, "Ressources les plus commandees :", res);
     g_string_append(s, "\n");
-    section(s, "Quantites demandees par beneficiaire :", ben, n_ben);
+    section(s, "Quantites demandees par beneficiaire :", ben);
 
-    if (n_ben > 0) {
+    if (ben != NULL) {
         long somme = 0;
-        for (int i = 0; i < n_ben; i++) somme += ben[i].total;
-        g_string_append_printf(s, "\nMoyenne par beneficiaire : %.1f\n", (double)somme / n_ben);
+        int nb = 0;
+        for (Stat *p = ben; p; p = p->next) {
+            somme += p->total;
+            nb++;
+        }
+        g_string_append_printf(s, "\nMoyenne par beneficiaire : %.1f\n", (double)somme / nb);
     }
 
     gtk_label_set_text(GTK_LABEL(label), s->str);
@@ -106,5 +132,8 @@ int main(int argc, char **argv) {
     actualiser();
     gtk_widget_show_all(win);
     gtk_main();
+
+    liberer(res);
+    liberer(ben);
     return 0;
 }
