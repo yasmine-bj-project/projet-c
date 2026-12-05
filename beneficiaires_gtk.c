@@ -2,15 +2,17 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 
 #define F_BEN "beneficiaires.txt"
+#define F_VILLES "villes.txt"
 
 
 typedef struct Beneficiaire{
     int id;
     char nom[50];
-    int livraison;             
-    char localisation[100];   
+    int livraison;
+    char localisation[100];
     struct Beneficiaire *gauche, *droite;
 }Beneficiaire;
 
@@ -48,8 +50,11 @@ int ben_ajouter(int id, char nom[], int livraison, char loc[]){
         return 0;
     }
     Beneficiaire *b = malloc(sizeof(Beneficiaire));
+    if(b == NULL){
+        return 0;
+    }
     b->id = id;
-    strcpy(b->nom, nom); 
+    strcpy(b->nom, nom);
     b->livraison = livraison;
     strcpy(b->localisation, loc);
     b->gauche = NULL;
@@ -67,14 +72,14 @@ void ben_ecrire(Beneficiaire *n, FILE *f){
         texte = n->localisation;
     }
     else{
-        texte = "-";  
+        texte = "-";
     }
     fprintf(f, "%d|%s|%d|%s\n", n->id, n->nom, n->livraison, texte);
     ben_ecrire(n->gauche, f);
     ben_ecrire(n->droite, f);
 }
 
-void sauvegarder(void){ 
+void sauvegarder(void){
     FILE *f = fopen(F_BEN, "w");
     if(f == NULL){
         return;
@@ -83,7 +88,7 @@ void sauvegarder(void){
     fclose(f);
 }
 
-void charger(void){ 
+void charger(void){
     FILE *f = fopen(F_BEN, "r");
     if(f == NULL){
         return;
@@ -91,7 +96,7 @@ void charger(void){
     char ligne[300], nom[50], loc[100];
     int id, livraison;
     while(fgets(ligne, sizeof(ligne), f)){
-        if(sscanf(ligne, "%d|%49[^|]|%d|%99[^\n]", &id, nom, &livraison, loc) == 4){
+        if(sscanf(ligne, "%d|%49[^|]|%d|%99[^\r\n]", &id, nom, &livraison, loc) == 4){
             if(strcmp(loc, "-") == 0){
                 strcpy(loc, "");
             }
@@ -133,19 +138,19 @@ void liberer(Beneficiaire *n){
 
 int ben_supprimer(int id){
     if(ben_chercher(racine, id) == NULL){
-        return 0;  
+        return 0;
     }
     nouvel_arbre = NULL;
-    recopier_sans(racine, id);                       
-    liberer(racine);                                 
-    racine = nouvel_arbre;                           
+    recopier_sans(racine, id);
+    liberer(racine);
+    racine = nouvel_arbre;
     sauvegarder();
     return 1;
 }
 
 
 
-GtkWidget *e_id, *e_nom, *chk_livraison, *e_loc, *label, *grille;
+GtkWidget *e_id, *e_nom, *chk_livraison, *combo_loc, *label, *grille;
 int ligne;
 
 void cellule(char *texte, int col, int lig){
@@ -156,7 +161,7 @@ void remplir(Beneficiaire *n){
     if(n == NULL) return;
     remplir(n->gauche);
     char a[20];
-    sprintf(a, "%d", n->id); 
+    sprintf(a, "%d", n->id);
     cellule(a, 0, ligne);
     cellule(n->nom, 1, ligne);
     cellule(n->livraison ? "Oui" : "Non", 2, ligne);
@@ -176,11 +181,29 @@ void afficher(void){
     gtk_widget_show_all(grille);
 }
 
+int charger_villes_combo(void){
+    FILE *f = fopen(F_VILLES, "r");
+    if(f == NULL){
+        return 0;
+    }
+    char ville[100];
+    int nb = 0;
+    while(fgets(ville, sizeof(ville), f)){
+        ville[strcspn(ville, "\r\n")] = '\0';
+        if(strlen(ville) > 0){
+            gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(combo_loc), ville);
+            nb++;
+        }
+    }
+    fclose(f);
+    return nb;
+}
+
 void on_livraison(GtkWidget *w, gpointer d){
     gboolean coche = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(chk_livraison));
-    gtk_widget_set_sensitive(e_loc, coche);
+    gtk_widget_set_sensitive(combo_loc, coche);
     if(!coche){
-        gtk_entry_set_text(GTK_ENTRY(e_loc), "");
+        gtk_combo_box_set_active(GTK_COMBO_BOX(combo_loc), -1);
     }
 }
 
@@ -203,20 +226,21 @@ int lire_entier(const char *texte, int *valeur){
 void on_ajouter(GtkWidget *w, gpointer d){
     int id = 0;
     char *nom = (char *)gtk_entry_get_text(GTK_ENTRY(e_nom));
-    char *loc = (char *)gtk_entry_get_text(GTK_ENTRY(e_loc));
+    char *choix = gtk_combo_box_text_get_active_text(GTK_COMBO_BOX_TEXT(combo_loc));
+    char *loc = (choix != NULL) ? choix : "";
     int livraison = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(chk_livraison)) ? 1 : 0;
 
     if(!lire_entier(gtk_entry_get_text(GTK_ENTRY(e_id)), &id)){
         gtk_label_set_text(GTK_LABEL(label), "Erreur : l'ID doit être un nombre entier");
     }
-    else if(id <= 0 || strlen(nom) == 0 || strlen(nom) >= 50 || strlen(loc) >= 100){
+    else if(id <= 0 || strlen(nom) == 0 || strlen(nom) >= 50){
         gtk_label_set_text(GTK_LABEL(label), "Erreur : données invalides");
     }
-    else if(strchr(nom, '|') || strchr(loc, '|')){
+    else if(strchr(nom, '|')){
         gtk_label_set_text(GTK_LABEL(label), "Erreur : le caractère | est interdit");
     }
     else if(livraison == 1 && strlen(loc) == 0){
-        gtk_label_set_text(GTK_LABEL(label), "Erreur : localisation obligatoire pour la livraison");
+        gtk_label_set_text(GTK_LABEL(label), "Erreur : choisissez une ville pour la livraison");
     }
     else if(ben_ajouter(id, nom, livraison, loc) == 0){
         gtk_label_set_text(GTK_LABEL(label), "Erreur : ID déjà utilise");
@@ -226,9 +250,10 @@ void on_ajouter(GtkWidget *w, gpointer d){
         gtk_label_set_text(GTK_LABEL(label), "Beneficiaire ajoute");
         gtk_entry_set_text(GTK_ENTRY(e_id), "");
         gtk_entry_set_text(GTK_ENTRY(e_nom), "");
-        gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(chk_livraison), FALSE);   
+        gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(chk_livraison), FALSE);
         afficher();
     }
+    g_free(choix);
 }
 
 void on_supprimer(GtkWidget *w, gpointer d){
@@ -262,12 +287,11 @@ int main(int argc, char **argv)
     e_id = gtk_entry_new();   gtk_entry_set_placeholder_text(GTK_ENTRY(e_id), "ID");
     e_nom = gtk_entry_new();  gtk_entry_set_placeholder_text(GTK_ENTRY(e_nom), "Nom");
 
-
     chk_livraison = gtk_check_button_new_with_label("Livraison");
     g_signal_connect(chk_livraison, "toggled", G_CALLBACK(on_livraison), NULL);
-    e_loc = gtk_entry_new();
-    gtk_entry_set_placeholder_text(GTK_ENTRY(e_loc), "Localisation (adresse de livraison)");
-    gtk_widget_set_sensitive(e_loc, FALSE);
+
+    combo_loc = gtk_combo_box_text_new();
+    gtk_widget_set_sensitive(combo_loc, FALSE);
 
     GtkWidget *b1 = gtk_button_new_with_label("Ajouter");
     GtkWidget *b2 = gtk_button_new_with_label("Supprimer (par ID)");
@@ -281,14 +305,19 @@ int main(int argc, char **argv)
     gtk_container_add(GTK_CONTAINER(box), e_id);
     gtk_container_add(GTK_CONTAINER(box), e_nom);
     gtk_container_add(GTK_CONTAINER(box), chk_livraison);
-    gtk_container_add(GTK_CONTAINER(box), e_loc);
+    gtk_container_add(GTK_CONTAINER(box), combo_loc);
     gtk_container_add(GTK_CONTAINER(box), b1);
     gtk_container_add(GTK_CONTAINER(box), b2);
     gtk_container_add(GTK_CONTAINER(box), grille);
     gtk_container_add(GTK_CONTAINER(box), label);
 
+    if(charger_villes_combo() == 0){
+        gtk_label_set_text(GTK_LABEL(label), "Attention : villes.txt introuvable ou vide");
+    }
+
     afficher();
     gtk_widget_show_all(win);
     gtk_main();
+    liberer(racine);
     return 0;
 }
