@@ -303,7 +303,7 @@ void on_ajouter_livreur(GtkWidget *w, gpointer d){
         livreurs[nb_livreurs].id = id;
         strcpy(livreurs[nb_livreurs].nom, nom);
         livreurs[nb_livreurs].depot = depots[choix].id;
-        livreurs[nb_livreurs].nb = 0;        // le compteur demarre a 0
+        livreurs[nb_livreurs].nb = 0;        
         nb_livreurs++;
         sauvegarder_livreurs();
         gtk_label_set_text(GTK_LABEL(l_label), "Livreur ajoute");
@@ -339,7 +339,7 @@ void on_actualiser(GtkWidget *w, gpointer d){
     actualiser();
 }
 
-//// ---------- fenetre ----------
+
 
 GtkWidget *page_depots(void){
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
@@ -401,7 +401,7 @@ int main(int argc, char **argv)
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
     gtk_container_add(GTK_CONTAINER(win), box);
 
-    // deux onglets : depots / livreurs
+  
     GtkWidget *onglets = gtk_notebook_new();
     gtk_notebook_append_page(GTK_NOTEBOOK(onglets), page_depots(),   gtk_label_new("Depots"));
     gtk_notebook_append_page(GTK_NOTEBOOK(onglets), page_livreurs(), gtk_label_new("Livreurs"));
