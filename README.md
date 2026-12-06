@@ -12,8 +12,7 @@ Application en langage C avec une interface graphique GTK3 pour gérer les resso
 3. [Fichiers de données](#3-fichiers-de-données)
 4. [Utilisation pas à pas](#4-utilisation-pas-à-pas)
 5. [Description des modules et des fonctions](#5-description-des-modules-et-des-fonctions)
-6. [Règles de saisie](#6-règles-de-saisie)
-7. [Limites connues](#7-limites-connues)
+6. [Limites connues](#7-limites-connues)
 
 ---
 
