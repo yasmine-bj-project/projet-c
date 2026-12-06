@@ -93,9 +93,7 @@ typedef struct File{
     Demande *queue;        
 }File;
 
-File file;
-file.tete = NULL;
-file.queue = NULL;
+File file = {NULL, NULL};
 
 void enfiler(const char *beneficiaire, const char *res, int qte, int etat){
     Demande *d = malloc(sizeof(Demande));
@@ -113,24 +111,15 @@ void enfiler(const char *beneficiaire, const char *res, int qte, int etat){
     file.queue = d;
 }
 
-
-int defiler(Demande *out){
-    if(file.tete == NULL){
-        return 0;
-    }
-    Demande *d = file.tete;
-    *out = *d;
-    file.tete = d->next;
-    if(file.tete == NULL){
-        file.queue = NULL;           
-    }
-    free(d);
-    return 1;
-}
-
 void vider_file(void){
-    Demande x;
-    while(defiler(&x));
+    Demande *d = file.tete;
+    while(d){
+        Demande *suivant = d->next;
+        free(d);
+        d = suivant;
+    }
+    file.tete = NULL;
+    file.queue = NULL;
 }
 
 void dem_sauvegarder(void){
@@ -240,7 +229,7 @@ void on_supprimer_tout(GtkWidget *w, gpointer d){
     }
     vider_file();                          
     dem_sauvegarder();                     
-    gtk_label_set_text(GTK_LABEL(label), "Toutes les demandes ont ete supprimees");
+    gtk_label_set_text(GTK_LABEL(label), "Toutes les demandes ont été supprimées");
     afficher();
 }
 
