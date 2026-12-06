@@ -221,7 +221,6 @@ Les opérations en attente de `operations.txt` sont rangées dans une **liste ch
 | Fonction | Description |
 |---|---|
 | `charger_villes()` | Lit `villes.txt` (une ville par ligne, du nord au sud). |
-| `egal_ci(a, b)` | Compare deux textes sans tenir compte des majuscules. |
 | `ville_rang(nom)` | Retourne la position de la ville dans `villes.txt`, ou -1 si elle est inconnue. |
 | `charger_depots()` / `liberer_depots()` | Chargent (`depots.txt`) ou libèrent la liste des dépôts. Un dépôt dont la ville est inconnue est ignoré. |
 | `depot_plus_proche(rang, ecart)` | Retourne le dépôt dont la ville est la plus proche (plus petit écart de position dans `villes.txt`). |
