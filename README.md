@@ -190,7 +190,6 @@ Les demandes sont stockées dans une **file**
 | `res_trouver(id)` | Retrouve une ressource par son ID. |
 | `beneficiaire_nom(id, nom)` | Cherche le bénéficiaire dans `beneficiaires.txt` et copie son nom. Retourne 0 s'il n'existe pas. |
 | `enfiler(...)` | Ajoute une demande à la fin de la file. |
-| `defiler(out)` | Retire la demande la plus ancienne. Retourne 0 si la file est vide. |
 | `vider_file()` | Vide toute la file. |
 | `dem_sauvegarder()` | Écrit la file dans `demandes.txt`. |
 | `dem_charger()` | Relit `demandes.txt` au démarrage. |
