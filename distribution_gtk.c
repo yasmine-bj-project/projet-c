@@ -31,18 +31,13 @@ void charger_villes(void){
     fclose(f);
 }
 
-int egal_ci(const char *a, const char *b){
-    while(*a && *b){
-        if(tolower((unsigned char)*a) != tolower((unsigned char)*b)) return 0;
-        a++;
-        b++;
-    }
-    return *a == *b;
-}
+
 
 int ville_rang(const char *nom){
     for(int i = 0; i < nb_villes; i++){
-        if(egal_ci(villes[i], nom)) return i;
+        if(strcmp(villes[i], nom)==0){
+            return i;
+        }
     }
     return -1;
 }
