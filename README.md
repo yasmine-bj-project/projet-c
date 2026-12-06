@@ -26,6 +26,7 @@ Application en langage C avec une interface graphique GTK3 pour gérer les resso
 | `annulation_gtk.c` | Annulation de la demande d'un bénéficiaire choisi (avant distribution) | Liste chaînée |
 | `distribution_gtk.c` | Traitement des demandes confirmées : dépôt le plus proche et livreur | Listes chaînées |
 | `statistiques_gtk.c` | Statistiques et graphiques en barres | Tableaux triés |
+| `alert_gtk.c` | Lancé par `demandes` : ouvre une fenêtre d'alerte quand le stock d'une ressource atteint 0 | - |
 | `depots_livreurs_gtk.c` | Ajout et suppression des dépôts et des livreurs (écrit `depots.txt` et `livreurs.txt`) | Tableaux |
 | `menu_gtk.c` | Menu principal qui lance tous les autres programmes |
 | `villes.txt`, `depots.txt`, `livreurs.txt` | Données de configuration | Fichiers texte |
@@ -57,6 +58,7 @@ gcc demandes_gtk.c       -o demandes       $(pkg-config --cflags --libs gtk+-3.0
 gcc annulation_gtk.c     -o annulation     $(pkg-config --cflags --libs gtk+-3.0)
 gcc distribution_gtk.c   -o distribution   $(pkg-config --cflags --libs gtk+-3.0)
 gcc statistiques_gtk.c   -o stats          $(pkg-config --cflags --libs gtk+-3.0)
+gcc alert_gtk.c          -o alert          $(pkg-config --cflags --libs gtk+-3.0)
 gcc depots_livreurs_gtk.c -o depots_livreurs $(pkg-config --cflags --libs gtk+-3.0)
 gcc menu_gtk.c           -o menu           $(pkg-config --cflags --libs gtk+-3.0)
 ```
