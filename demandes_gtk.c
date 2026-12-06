@@ -93,12 +93,14 @@ typedef struct File{
     Demande *queue;        
 }File;
 
-File file = {NULL, NULL};
+File file;
+file.tete = NULL;
+file.queue = NULL;
 
 void enfiler(const char *beneficiaire, const char *res, int qte, int etat){
     Demande *d = malloc(sizeof(Demande));
-    strncpy(d->beneficiaire, beneficiaire, 49); d->beneficiaire[49] = '\0';
-    strncpy(d->res,          res,          49); d->res[49]          = '\0';
+    strcpy(d->beneficiaire, beneficiaire);
+    strcpy(d->res, res);
     d->qte = qte;
     d->etat = etat;
     d->next = NULL;
