@@ -78,9 +78,9 @@ void charger_livreurs(void){
     if(!f) return;
     char ligne[200], nom[50];
     int id, depot;
-    long nb;
+    int nb;
     while(nb_livreurs < MAX_ENTREES && fgets(ligne, sizeof(ligne), f)){
-        if(sscanf(ligne, "%d|%49[^|]|%d|%ld", &id, nom, &depot, &nb) == 4){
+        if(sscanf(ligne, "%d|%49[^|]|%d|%d", &id, nom, &depot, &nb) == 4){
             livreurs[nb_livreurs].id = id;
             strcpy(livreurs[nb_livreurs].nom, nom);
             livreurs[nb_livreurs].depot = depot;
