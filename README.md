@@ -2,40 +2,6 @@
 
 Application en langage C avec une interface graphique GTK3 pour gérer les ressources d'un système de distribution (module « Gestion des ressources »).
 
-### Gestion des ressources:
-Ajouter une ressource (ID, nom, stock)
-Supprimer une ressource par son ID
-Afficher toutes les ressources dans un tableau (ID, Nom, Stock)
-Contrôle de l'ID : impossible d'ajouter deux ressources avec le même ID
-Messages d'erreur affichés dans la fenêtre
-Sauvegarde automatique dans un fichier "ressources.txt" et rechargement au démarrage
-liste chaînée : gestion dynamique des ressources, facilitant leur ajout, leur suppression et leur parcours.
-
-
-### Gestion des bénéficiaires:
-Ajout d'un bénéficiaire(ID,nom,localisation)
-gestion de la livraison(Activer ou désactiver l'option de livraison)
-Suppression d'un bénéficiaire par son id
-Contrôle de l'ID : impossible d'ajouter deux ressources avec le même ID
-Afficher les bénéficiaires dans un tableau graphique GTK trier par ID
-Enregistrer les informations dans le fichier beneficiaires.txt et rechargement au démarrage
-Arbre binaire de recherche (ABR) : organisation et recherche des bénéficiaires par ID
-
-
-### Prérequis:                                                                     
-Compilateur gcc
-Bibliothèque GTK3
-
-### Exécution:                             
-Windows :                             
-./ressources.exe
-./beneficiaires.exe
-
-# Gestion d'aide : ressources, bénéficiaires, demandes, distribution et statistiques
-
-Application de bureau écrite en **C** avec **GTK 3**. Elle permet de gérer des ressources (stock), des bénéficiaires, des demandes d'aide, l'annulation d'une demande, la distribution (retrait sur place ou livraison par un livreur) et d'afficher des statistiques sous forme de graphiques.
-
-Toutes les données sont stockées dans des fichiers `.txt` (aucune base de données).
 
 ---
 
@@ -62,8 +28,8 @@ Toutes les données sont stockées dans des fichiers `.txt` (aucune base de donn
 | `distribution_gtk.c` | Traitement des demandes confirmées : dépôt le plus proche et livreur | Listes chaînées |
 | `statistiques_gtk.c` | Statistiques et graphiques en barres | Tableaux triés |
 | `depots_livreurs_gtk.c` | Ajout et suppression des dépôts et des livreurs (écrit `depots.txt` et `livreurs.txt`) | Tableaux |
-| `menu_gtk.c` | Menu principal qui lance tous les autres programmes | — |
-| `villes.txt`, `depots.txt`, `livreurs.txt` | Données de configuration (`depots.txt` et `livreurs.txt` se remplissent avec `depots_livreurs`) | Fichiers texte |
+| `menu_gtk.c` | Menu principal qui lance tous les autres programmes |
+| `villes.txt`, `depots.txt`, `livreurs.txt` | Données de configuration | Fichiers texte |
 
 Chaque fichier `.c` est un **programme indépendant** avec sa propre fenêtre. Les programmes communiquent entre eux uniquement par les fichiers `.txt`.
 
@@ -108,19 +74,13 @@ gcc menu_gtk.c           -o menu           $(pkg-config --cflags --libs gtk+-3.0
 ./depots_livreurs.exe
 ./menu.exe
 ```
-
-`menu.exe` ouvre une fenêtre avec un bouton par module (Ressources, Bénéficiaires, Dépôts et livreurs, Demandes, Annulation, Distribution, Statistiques). Chaque bouton lance le `.exe` du même nom : tous les programmes doivent donc être compilés avec les noms ci-dessus et se trouver dans le même dossier que le menu.
-
-> **Important :** lancez toujours les programmes depuis **le même dossier**. Ils lisent et écrivent les fichiers `.txt` dans le dossier courant.
-> Fermez un programme avant de le recompiler, sinon Windows refuse d'écraser le `.exe`.
-
 ---
 
 ## 3. Fichiers de données
 
 ### Fichiers à préparer par l'utilisateur
 
-Ces fichiers sont de la **configuration** : ils doivent exister avant d'utiliser la distribution. `depots.txt` et `livreurs.txt` peuvent être remplis à la main **ou** avec le programme `depots_livreurs` (section 5.7).
+Ces fichiers sont de la **configuration** : ils doivent exister avant d'utiliser la distribution. `depots.txt` et `livreurs.txt` peuvent être remplis à la main **ou** avec le programme `depots_livreurs` 
 
 | Fichier | Format d'une ligne | Exemple |
 |---|---|---|
@@ -195,7 +155,7 @@ Liste chaînée de `Ressource` (`id`, `nom`, `stock`), **triée par ID**.
 
 ### 5.2 `beneficiaires_gtk.c` : gestion des bénéficiaires
 
-Arbre binaire de recherche de `Beneficiaire` (`id`, `nom`, `livraison`, `localisation`) : ID plus petit à gauche, plus grand à droite.
+Arbre binaire de recherche de `Beneficiaire` (`id`, `nom`, `livraison`, `localisation`) 
 
 | Fonction | Description |
 |---|---|
@@ -220,7 +180,7 @@ Arbre binaire de recherche de `Beneficiaire` (`id`, `nom`, `livraison`, `localis
 
 ### 5.3 `demandes_gtk.c` : gestion des demandes
 
-Les demandes sont stockées dans une **file** : la première demande enregistrée est la première affichée (FIFO).
+Les demandes sont stockées dans une **file** 
 
 | Fonction | Description |
 |---|---|
@@ -322,25 +282,13 @@ Les fichiers sont **relus avant chaque action**, car le module distribution met 
 
 | Fonction | Description |
 |---|---|
-| `lancer(programme)` | Lance un programme (`nom.exe` sous Windows, `./nom` sous Linux) sans bloquer le menu. |
+| `lancer(programme)` | Lance un programme |
 | `on_lancer()` | Fonction appelée par chaque bouton : ouvre le programme associé. |
 | `bouton(box, texte, programme)` | Crée un bouton et lui associe un programme. |
 | `main()` | Crée la fenêtre avec un bouton par module : `ressources`, `beneficiaires`, `depots_livreurs`, `demandes`, `annulation`, `distribution`, `stats`. |
 
----
 
-## 6. Règles de saisie
-
-- Les ID sont des **entiers strictement positifs** et **uniques** (ressources et bénéficiaires).
-- Les noms contiennent entre 1 et 49 caractères. **N'utilisez jamais le caractère `|`** : il sert de séparateur dans les fichiers.
-- Le stock et les quantités sont des entiers (le stock peut valoir 0, une quantité de demande doit être supérieure à 0).
-- La ville de livraison se **choisit dans la liste** : elle est obligatoire quand « Livraison » est coché.
-- Les ID de dépôts et de livreurs sont des entiers strictement positifs et uniques. La ville d'un dépôt et le dépôt d'un livreur se choisissent dans une liste.
-- Un dépôt ne peut être supprimé que s'il n'a plus aucun livreur.
-
----
-
-## 7. Limites connues
+## 6. Limites connues
 
 - **Distance approchée** : le « dépôt le plus proche » est déterminé par la position des villes dans `villes.txt` (classées du nord au sud), pas par une vraie distance en kilomètres.
 - **Pas de gestion du temps** : la distribution n'enregistre ni heure de départ ni heure d'arrivée. Le livreur est choisi selon son nombre de livraisons.
