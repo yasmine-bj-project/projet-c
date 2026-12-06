@@ -197,6 +197,11 @@ void on_ajouter(GtkWidget *w, gpointer d){
     else{
         res->stock -= q;                   
         sauvegarder_res();
+        if(res->stock == 0){               
+            char cmd[50];
+            sprintf(cmd, "alert.exe %d", res->id);
+            g_spawn_command_line_async(cmd, NULL);
+        }
         enfiler(nomb, res->nom, q, 1);
         gtk_label_set_text(GTK_LABEL(label), "Confirme");
 
