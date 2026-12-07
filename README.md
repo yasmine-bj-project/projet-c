@@ -238,23 +238,7 @@ Les opérations en attente de `operations.txt` sont rangées dans une **liste ch
 | `on_traiter()` | Bouton « Traiter les distributions confirmées » : lance `traiter_tout` et affiche un message de bilan. |
 | `main()` | Crée la fenêtre et lance GTK. |
 
-### 5.6 `statistiques_gtk.c` : statistiques et graphiques
-
-Les statistiques sont calculées à partir de `distributions.txt` (distributions déjà traitées).
-
-| Fonction | Description |
-|---|---|
-| `ajouter_stat(t, n, nom, qte)` | Ajoute une quantité au total d'une ressource ou d'un bénéficiaire (crée l'élément s'il n'existe pas). |
-| `comparer(a, b)` | Fonction de comparaison pour trier par quantité décroissante (`qsort`). |
-| `calculer()` | Relit `distributions.txt`, calcule les totaux par ressource et par bénéficiaire, trie, calcule la moyenne par bénéficiaire. |
-| `dessiner_barres(...)` | Dessine un graphique en barres horizontales avec Cairo (top 5). Les barres au-dessus du seuil sont en orange. |
-| `dessiner_res()` | Graphique des ressources les plus commandées (la première en orange). |
-| `dessiner_ben()` | Graphique des quantités par bénéficiaire (orange = au-dessus de la moyenne). |
-| `actualiser()` | Recalcule les statistiques, met à jour les textes et redessine les graphiques. |
-| `on_actualiser()` | Bouton « Actualiser ». |
-| `main()` | Crée la fenêtre avec les deux graphiques. |
-
-### 5.7 `depots_livreurs_gtk.c` : dépôts et livreurs
+### 5.6 `depots_livreurs_gtk.c` : dépôts et livreurs
 
 Fenêtre à deux onglets (**Dépôts** et **Livreurs**) qui écrit directement dans `depots.txt` (`id|ville`) et `livreurs.txt` (`id|nom|id_depot|nb_livraisons`). Les données sont gardées dans deux tableaux (200 éléments au maximum chacun).
 
@@ -277,7 +261,7 @@ Fenêtre à deux onglets (**Dépôts** et **Livreurs**) qui écrit directement d
 
 Les fichiers sont **relus avant chaque action**, car le module distribution met à jour les compteurs dans `livreurs.txt`.
 
-### 5.8 `menu_gtk.c` : menu principal
+### 5.7 `menu_gtk.c` : menu principal
 
 | Fonction | Description |
 |---|---|
